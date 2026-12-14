@@ -7,7 +7,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Instalar make
-        run: apt-get update && apt-get install -y make git
+        run: apk add --no-cache make git
       - run: make
       - uses: actions/upload-artifact@v4
         with:
