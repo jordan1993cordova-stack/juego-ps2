@@ -1,12 +1,22 @@
-name: Compilar PS2
+name: Compilador PS2
 on: [push]
 jobs:
-  build:
+  construir:
     runs-on: ubuntu-latest
-    container: ps2dev/ps2dev
+    container: ghcr.io/ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
-      - run: make
+      - name: Instalar
+        run: apk add --no-cache make git python3 cmake
+      - name: Instalar gsKit
+        run: |
+          git clone --depth 1 https://github.com/ps2dev/gsKit /tmp/gsKit
+          cd /tmp/gsKit
+          make -j4
+          make install
+          ls /usr/local/ps2dev/ps2sdk/ports/include/gsKit.h
+      - name: hacer
+        run: make
       - uses: actions/upload-artifact@v4
         with:
           name: juego
