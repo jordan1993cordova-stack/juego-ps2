@@ -56,9 +56,9 @@ int main(int argc, char *argv[]) {
     crear_zombies();
 
     while(1) {
-        u8 padbuf[32];
-        padRead(0, 0, padbuf);
-        u16 botones = 0xffff ^ ((padbuf[2] << 8) | padbuf[3]);
+        struct padButtonStatus botones_pad;
+        padRead(0, 0, &botones_pad);
+        u16 botones = 0xffff ^ botones_pad.btns;
         if (botones & PAD_LEFT) jugador_x -= 4;
         if (botones & PAD_RIGHT) jugador_x += 4;
         if (botones & PAD_UP) jugador_y -= 4;
