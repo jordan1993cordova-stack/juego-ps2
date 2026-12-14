@@ -44,12 +44,10 @@ int main(int argc, char *argv[]) {
     gsGlobal->PrimAlphaEnable = GS_SETTING_ON;
     gsKit_init_screen(gsGlobal);
     gsKit_mode_switch(gsGlobal, GS_PERSISTENT);
-    gsKit_set_clipping(gsGlobal);
     gsKit_set_test(gsGlobal, GS_ZTEST_OFF);
 
     padInit(0);
     padPortOpen(0, 0, 0);
-    padStartCom();
     padSetMainMode(0, 0, PAD_MMODE_DIGITAL, PAD_MMODE_LOCK);
     while(padGetReqState(0, 0) != PAD_STATE_STABLE) {}
 
