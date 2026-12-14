@@ -1,0 +1,13 @@
+name: Compilar PS2
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev
+    steps:
+      - uses: actions/checkout@v4
+      - run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: juego
+          path: juego.elf
