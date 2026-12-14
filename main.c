@@ -1,88 +1,109 @@
-#include <tamtypes.h>
-#include <stdlib.h>
-#include <kernel.h>
+#include <stdio.h>
 #include <gsKit.h>
 #include <dmaKit.h>
 #include <libpad.h>
+#include <kernel.h>
 
-GSGLOBAL *gsGlobal;
+#define MAX_ZOMBIES 10
 
-typedef struct { int x, y, vivo; } Zombie;
-Zombie zombies[10];
-int jugador_x = 320, jugador_y = 400;
-int balas[20][2];
+typedef struct {
+    int x;
+    int y;
+    int speed;
+    int alive;
+} Zombie;
 
-void crear_zombies() {
-    for (int i = 0; i < 10; i++) {
-        zombies[i].x = rand() % 600 + 20;
-        zombies[i].y = rand() % 400 + 20;
-        zombies[i].vivo = 1;
-    }
-    for (int i = 0; i < 20; i++) balas[i][0] = -100;
-}
+int main() {
+    GSGLOBAL *gsGlobal = gsKit_init_global();
 
-void disparar() {
-    for (int i = 0; i < 20; i++) {
-        if (balas[i][0] == -100) {
-            balas[i][0] = jugador_x;
-            balas[i][1] = jugador_y;
-            break;
-        }
-    }
-}
+    gsGlobal->Mode = GS_MODE_NTSC;
+    gsGlobal->Interlace = GS_INTERLACED;
+    gsGlobal->Field = GS_FRAME;
+    gsGlobal->Width = 640;
+    gsGlobal->Height = 448;
 
-int main(int argc, char *argv[]) {
-    u64 Blanco = GS_SETREG_RGBAQ(0xFF, 0xFF, 0xFF, 0x80, 0x00);
-    u64 Verde = GS_SETREG_RGBAQ(0x00, 0xFF, 0x00, 0x80, 0x00);
-    u64 Rojo = GS_SETREG_RGBAQ(0xFF, 0x00, 0x00, 0x80, 0x00);
-    u64 Azul = GS_SETREG_RGBAQ(0x00, 0x00, 0xFF, 0x80, 0x00);
+    dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_MFD_OFF, D_CTRL_STS_UNSPEC,
+                D_CTRL_STD_OFF, D_CTRL_RCYC_8, 1 << DMA_CHANNEL_GIF);
 
-    dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_MFD_OFF, D_CTRL_STS_UNSPEC, D_CTRL_STD_OFF, D_CTRL_RCYC_8, 1 << DMA_CHANNEL_GIF);
     dmaKit_chan_init(DMA_CHANNEL_GIF);
 
-    gsGlobal = gsKit_init_global();
-    gsGlobal->PrimAlphaEnable = GS_SETTING_ON;
     gsKit_init_screen(gsGlobal);
     gsKit_mode_switch(gsGlobal, GS_PERSISTENT);
-    gsKit_set_test(gsGlobal, GS_ZTEST_OFF);
 
+    // Pad init
+    static char padBuf[256] __attribute__((aligned(64)));
     padInit(0);
-    padPortOpen(0, 0, 0);
-    padSetMainMode(0, 0, PAD_MMODE_DIGITAL, PAD_MMODE_LOCK);
-    while(padGetReqState(0, 0) != PAD_STATE_STABLE) {}
+    padPortOpen(0, 0, padBuf);
 
-    crear_zombies();
+    int player_x = 320;
+    int player_y = 224;
+    int player_speed = 4;
 
-    while(1) {
-        struct padButtonStatus botones_pad;
-        padRead(0, 0, &botones_pad);
-        u16 botones = 0xffff ^ botones_pad.btns;
-        if (botones & PAD_LEFT) jugador_x -= 4;
-        if (botones & PAD_RIGHT) jugador_x += 4;
-        if (botones & PAD_UP) jugador_y -= 4;
-        if (botones & PAD_DOWN) jugador_y += 4;
-        if (botones & PAD_CROSS) disparar();
+    Zombie zombies[MAX_ZOMBIES];
 
-        for (int i = 0; i < 20; i++) {
-            if (balas[i][0] != -100) {
-                balas[i][1] -= 8;
-                if (balas[i][1] < 0) balas[i][0] = -100;
-            }
+    for (int i = 0; i < MAX_ZOMBIES; i++) {
+        zombies[i].x = (i * 60) % 640;
+        zombies[i].y = (i * 40) % 448;
+        zombies[i].speed = 1 + (i % 2);
+        zombies[i].alive = 1;
+    }
+
+    struct padButtonStatus buttons;
+    u32 paddata;
+    u32 old_pad = 0;
+
+    while (1) {
+        // Read pad
+        if (padRead(0, 0, &buttons) != 0) {
+            paddata = 0xffff ^ buttons.btns;
+
+            if (paddata & PAD_LEFT) player_x -= player_speed;
+            if (paddata & PAD_RIGHT) player_x += player_speed;
+            if (paddata & PAD_UP) player_y -= player_speed;
+            if (paddata & PAD_DOWN) player_y += player_speed;
+
+            // Left analog stick
+            if (buttons.ljoy_h < 100) player_x -= player_speed;
+            if (buttons.ljoy_h > 150) player_x += player_speed;
+            if (buttons.ljoy_v < 100) player_y -= player_speed;
+            if (buttons.ljoy_v > 150) player_y += player_speed;
         }
 
-        gsKit_clear(gsGlobal, Blanco);
-        gsKit_prim_quad_gouraud_3d(gsGlobal, jugador_x, jugador_y, 0, jugador_x+20, jugador_y, 0, jugador_x, jugador_y+20, 0, jugador_x+20, jugador_y+20, 0, Azul, Azul, Azul, Azul);
-        for (int i = 0; i < 10; i++) {
-            if (zombies[i].vivo) {
-                gsKit_prim_quad_gouraud_3d(gsGlobal, zombies[i].x, zombies[i].y, 0, zombies[i].x+20, zombies[i].y, 0, zombies[i].x, zombies[i].y+20, 0, zombies[i].x+20, zombies[i].y+20, 0, Verde, Verde, Verde, Verde);
-            }
+        if (player_x < 0) player_x = 0;
+        if (player_x > 620) player_x = 620;
+        if (player_y < 0) player_y = 0;
+        if (player_y > 428) player_y = 428;
+
+        // Move zombies toward player
+        for (int i = 0; i < MAX_ZOMBIES; i++) {
+            if (!zombies[i].alive) continue;
+            if (zombies[i].x < player_x) zombies[i].x += zombies[i].speed;
+            if (zombies[i].x > player_x) zombies[i].x -= zombies[i].speed;
+            if (zombies[i].y < player_y) zombies[i].y += zombies[i].speed;
+            if (zombies[i].y > player_y) zombies[i].y -= zombies[i].speed;
         }
-        for (int i = 0; i < 20; i++) {
-            if (balas[i][0] != -100) {
-                gsKit_prim_quad_gouraud_3d(gsGlobal, balas[i][0], balas[i][1], 0, balas[i][0]+4, balas[i][1], 0, balas[i][0], balas[i][1]+8, 0, balas[i][0]+4, balas[i][1]+8, 0, Rojo, Rojo, Rojo, Rojo);
-            }
+
+        // Clear screen - dark blue background
+        gsKit_clear(gsGlobal, GS_SETREG_RGBAQ(0, 0, 80, 0x80, 0x00));
+
+        // Draw zombies - green squares
+        for (int i = 0; i < MAX_ZOMBIES; i++) {
+            if (!zombies[i].alive) continue;
+            gsKit_prim_sprite(gsGlobal,
+                zombies[i].x, zombies[i].y,
+                zombies[i].x + 20, zombies[i].y + 20,
+                1, GS_SETREG_RGBAQ(0, 255, 0, 0x80, 0x00));
         }
+
+        // Draw player - red square
+        gsKit_prim_sprite(gsGlobal,
+            player_x, player_y,
+            player_x + 20, player_y + 20,
+            1, GS_SETREG_RGBAQ(255, 0, 0, 0x80, 0x00));
+
+        gsKit_queue_exec(gsGlobal);
         gsKit_sync_flip(gsGlobal);
     }
+
     return 0;
 }
