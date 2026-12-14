@@ -2,7 +2,7 @@
 #include <kernel.h>
 #include <gsKit.h>
 #include <dmaKit.h>
-#include <pad.h>
+#include <libpad.h>
 
 GSGLOBAL *gsGlobal;
 int padBuf[256] __attribute__((aligned(64)));
