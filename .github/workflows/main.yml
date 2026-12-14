@@ -8,6 +8,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Instalar
         run: apk add --no-cache make git python3
+      - name: Instalar gsKit
+        run: |
+          git clone --depth 1 https://github.com/ps2dev/gsKit /tmp/gsKit
+          cd /tmp/gsKit
+          make -j4
+          make install
+          ls /usr/local/ps2dev/ps2sdk/ports/include/gsKit.h
       - name: hacer
         run: make
       - uses: actions/upload-artifact@v4
