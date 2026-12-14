@@ -7,7 +7,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Instalar make
-        run: apk add --no-cache make git
+        run: apk add --no-cache make git python3
+      - name: Arreglar gsKit
+        run: |
+          python3 - << 'PY'
+          import re
+          s=open('main.c').read()
+          out=''
+          i=0
+          while True:
+            j=s.find('gsKit_prim_quad_gouraud(gsGlobal,', i)
+            if j<0:
+              out+=s[i:]
+              break
+            out+=s[i:j]
+            # buscar el cierre de la llamada
+            depth=0
+            k=j
+            commas=[]
+            while k<len(s):
+              c=s[k]
+              if c=='(':
+                depth+=1
+              elif c==')':
+                depth-=1
+                if depth==0:
+                  break
+              elif c==',' and depth==1:
+                commas.append(k)
+              k+=1
+            # commas[0] es despues de gsGlobal, commas[8] es despues de y4
+            pos=commas[8]
+            out+=s[j:pos+1]+' 0,'+s[pos+1:k]
+            i=k
+          open('main.c','w').write(out)
+          print('arreglado')
+          PY
       - run: make
       - uses: actions/upload-artifact@v4
         with:
