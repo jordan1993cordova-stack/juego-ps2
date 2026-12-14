@@ -8,7 +8,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Instalar y Compilar
         run: |
-          apk add --no-cache make git python3 cmake
+          apk add --no-cache make git python3 cmake pkgconf
           git clone --depth 1 https://github.com/ps2dev/gsKit /tmp/gsKit
           cd /tmp/gsKit
           make -j4
