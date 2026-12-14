@@ -1,9 +1,9 @@
-1 #include <tamtypes.h>
-2 #include <stdlib.h>
-3 #include <kernel.h>
-4 #include <gsKit.h>
-5 #include <dmaKit.h>
-6 #include <libpad.h>
+ #include <tamtypes.h>
+ #include <stdlib.h>
+ #include <kernel.h>
+ #include <gsKit.h>
+ #include <dmaKit.h>
+ #include <libpad.h>
 GSGLOBAL *gsGlobal;
 int padBuf[256] __attribute__((aligned(64)));
 int padBuf2[256] __attribute__((aligned(64)));
