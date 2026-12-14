@@ -135,7 +135,7 @@ void crear_lobos(){ lobos[0].x=P1.x-60; lobos[0].y=P1.y-40; lobos[0].t=900; lobo
    for(int i=0;i<6;i++) if(imanesArr[i].vivo) gsKit_prim_quad_gouraud(gsGlobal,imanesArr[i].x-15,imanesArr[i].y-15,imanesArr[i].x+15,imanesArr[i].y-15,imanesArr[i].x-15,imanesArr[i].y+15,imanesArr[i].x+15,imanesArr[i].y+15,GS_SETREG_RGBAQ(0xE0,0x40,0xFB,0x80,0x00),GS_SETREG_RGBAQ(0xE0,0x40,0xFB,0x80,0x00),GS_SETREG_RGBAQ(0xE0,0x40,0xFB,0x80,0x00),GS_SETREG_RGBAQ(0xE0,0x40,0xFB,0x80,0x00));
    if(heli_activo) gsKit_prim_quad_gouraud(gsGlobal,heli_x-30,heli_y-15,heli_x+30,heli_y-15,heli_x-30,heli_y+15,heli_x+30,heli_y+15,GS_SETREG_RGBAQ(0x00,0xAA,0x77,0x80,0x00),GS_SETREG_RGBAQ(0x00,0xAA,0x77,0x80,0x00),GS_SETREG_RGBAQ(0x00,0xAA,0x77,0x80,0x00),GS_SETREG_RGBAQ(0x00,0xAA,0x77,0x80,0x00));
   }
-  gsKit_sync_flip(gsGlobal); gsKit_queue_exec(gsGlobal->Queue); gsKit_queue_reset(gsGlobal->Queue);
+  gsKit_sync_flip(gsGlobal); gsKit_queue_exec(gsGlobal->CurQueue); gsKit_queue_reset(gsGlobal->CurQueue);
  }
  return 0;
 }
