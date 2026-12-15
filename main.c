@@ -1,6 +1,6 @@
 #include <gsKit.h>
 #include <dmaKit.h>
-#include <pad.h>
+#include <libpad.h>
 
 int padBuf[256] __attribute__((aligned(64)));
 
@@ -26,7 +26,6 @@ int main() {
     for(int i=0;i<10;i++){ zx[i]= (i*60)%600+20; zy[i]= (i*40)%400+20; }
 
     while (1) {
-        // CONTROL
         u8 *pad = (u8*)padBuf;
         u32 paddata = 0;
         if(padRead(0, 0, pad) > 0) {
@@ -39,31 +38,4 @@ int main() {
         if(px<20) px=20; if(px>600) px=600;
         if(py<20) py=20; if(py>400) py=400;
 
-        // ZOMBIES TE SIGUEN
-        for(int i=0;i<10;i++){
-            if(zx[i] < px) zx[i] += 1;
-            if(zx[i] > px) zx[i] -= 1;
-            if(zy[i] < py) zy[i] += 1;
-            if(zy[i] > py) zy[i] -= 1;
-        }
-
-        // FONDO VERDE PASTO
-        gsKit_clear(gsGlobal, GS_SETREG_RGBAQ(46, 74, 34, 0x80, 0x00));
-
-        // JUGADOR AZUL
-        gsKit_prim_quad_gouraud(gsGlobal, px, py, px+20, py, px, py+20, px+20, py+20,
-            GS_SETREG_RGBAQ(0,153,255,0x80,0x00), GS_SETREG_RGBAQ(0,153,255,0x80,0x00),
-            GS_SETREG_RGBAQ(0,153,255,0x80,0x00), GS_SETREG_RGBAQ(0,153,255,0x80,0x00));
-
-        // ZOMBIES VERDES
-        for(int i=0;i<10;i++){
-            gsKit_prim_quad_gouraud(gsGlobal, zx[i], zy[i], zx[i]+20, zy[i], zx[i], zy[i]+20, zx[i]+20, zy[i]+20,
-                GS_SETREG_RGBAQ(0,204,0,0x80,0x00), GS_SETREG_RGBAQ(0,204,0,0x80,0x00),
-                GS_SETREG_RGBAQ(0,204,0,0x80,0x00), GS_SETREG_RGBAQ(0,204,0,0x80,0x00));
-        }
-
-        gsKit_queue_exec(gsGlobal);
-        gsKit_sync_flip(gsGlobal);
-    }
-    return 0;
-}
+        for(int
