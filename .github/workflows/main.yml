@@ -16,7 +16,7 @@ jobs:
           export PS2SDK=$PS2DEV/ps2sdk
           make
           cp juego.elf JUEGO.ELF
-          xorriso -as mkisofs -o juego.iso -V JUEGO -sysid PLAYSTATION -volset PS2 -pvd "" SYSTEM.CNF JUEGO.ELF
+          xorriso -as mkisofs -o juego.iso -V JUEGO SYSTEM.CNF JUEGO.ELF
       - uses: actions/upload-artifact@v4
         with:
           name: juego-iso
