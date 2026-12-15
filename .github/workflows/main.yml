@@ -6,8 +6,14 @@ jobs:
     container: ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y make genisoimage
       - name: Build ELF
         run: |
+          export PATH=$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PATH
+          export PS2SDK=$PS2DEV/ps2sdk
           make
           cp juego.elf JUEGO.ELF
           mkisofs -o juego.iso -V JUEGO -sysid PLAYSTATION -volset PS2 -pvd "" SYSTEM.CNF JUEGO.ELF
