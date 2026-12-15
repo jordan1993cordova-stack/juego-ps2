@@ -1,21 +1,17 @@
-name: Compilador PS2
+name: Build PS2 ISO
 on: [push]
 jobs:
-  construir:
+  build:
     runs-on: ubuntu-latest
-    container: ghcr.io/ps2dev/ps2dev:latest
+    container: ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Instalar y Compilar
+      - name: Build ELF
         run: |
-          apk add --no-cache make git python3 cmake pkgconf
-          git clone --depth 1 https://github.com/ps2dev/gsKit /tmp/gsKit
-          cd /tmp/gsKit
-          make -j4
-          make install
-          cd $GITHUB_WORKSPACE
           make
+          cp juego.elf JUEGO.ELF
+          mkisofs -o juego.iso -V JUEGO -sysid PLAYSTATION -volset PS2 -pvd "" SYSTEM.CNF JUEGO.ELF
       - uses: actions/upload-artifact@v4
         with:
-          name: juego
-          path: juego.elf
+          name: juego-iso
+          path: juego.iso
