@@ -52,12 +52,12 @@ int main() {
 
         gsKit_prim_quad_gouraud(gsGlobal, px, py, px+20, py, px, py+20, px+20, py+20,
             GS_SETREG_RGBAQ(0,153,255,0x80,0x00), GS_SETREG_RGBAQ(0,153,255,0x80,0x00),
-            GS_SETREG_RGBAQ(0,153,255,0x80,0x00), GS_SETREG_RGBAQ(0,153,255,0x80,0x00));
+            GS_SETREG_RGBAQ(0,153,255,0x80,0x00), GS_SETREG_RGBAQ(0,153,255,0x80,0x00), 0);
 
         for(int i=0;i<10;i++){
             gsKit_prim_quad_gouraud(gsGlobal, zx[i], zy[i], zx[i]+20, zy[i], zx[i], zy[i]+20, zx[i]+20, zy[i]+20,
                 GS_SETREG_RGBAQ(0,204,0,0x80,0x00), GS_SETREG_RGBAQ(0,204,0,0x80,0x00),
-                GS_SETREG_RGBAQ(0,204,0,0x80,0x00), GS_SETREG_RGBAQ(0,204,0,0x80,0x00));
+                GS_SETREG_RGBAQ(0,204,0,0x80,0x00), GS_SETREG_RGBAQ(0,204,0,0x80,0x00), 0);
         }
 
         gsKit_queue_exec(gsGlobal);
